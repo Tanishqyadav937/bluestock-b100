@@ -1,8 +1,5 @@
 import pandas as pd
-import numpy as np
 import re
-
-# Use psycopg2 directly instead of SQLAlchemy
 import psycopg2
 from psycopg2.extras import execute_values
 
@@ -41,7 +38,6 @@ print("=== ETL: Clean & Load ===\n")
 conn = get_conn()
 print("✓ Connected to PostgreSQL\n")
 
-# Companies
 df = pd.read_csv(f"{RAW}/companies.csv")
 df_out = pd.DataFrame({
     'symbol': df['id'].astype(str),
@@ -57,7 +53,6 @@ df_out = pd.DataFrame({
 })
 load_df(df_out, 'dim_company', conn)
 
-# Profit & Loss
 df = pd.read_csv(f"{RAW}/profitandloss.csv")
 df['year_label'] = df['year'].apply(standardize_year)
 for c in ['sales','expenses','operating_profit','opm_percentage','other_income',
@@ -76,7 +71,6 @@ df_out = pd.DataFrame({
 })
 load_df(df_out, 'fact_profit_loss', conn)
 
-# Balance Sheet
 df = pd.read_csv(f"{RAW}/balancesheet.csv")
 df['year_label'] = df['year'].apply(standardize_year)
 for c in ['equity_capital','reserves','borrowings','other_liabilities','total_liabilities',
@@ -91,7 +85,6 @@ df_out = pd.DataFrame({
 })
 load_df(df_out, 'fact_balance_sheet', conn)
 
-# Cash Flow
 df = pd.read_csv(f"{RAW}/cashflow.csv")
 df['year_label'] = df['year'].apply(standardize_year)
 for c in ['operating_activity','investing_activity','financing_activity','net_cash_flow']:
@@ -107,7 +100,6 @@ df_out = pd.DataFrame({
 })
 load_df(df_out, 'fact_cash_flow', conn)
 
-# Analysis
 df = pd.read_csv(f"{RAW}/analysis.csv")
 df_out = pd.DataFrame({
     'symbol': df['company_id'].astype(str),
@@ -118,7 +110,6 @@ df_out = pd.DataFrame({
 })
 load_df(df_out, 'fact_analysis', conn)
 
-# Pros & Cons
 df = pd.read_csv(f"{RAW}/prosandcons.csv")
 df_out = pd.DataFrame({
     'symbol': df['company_id'].astype(str),
